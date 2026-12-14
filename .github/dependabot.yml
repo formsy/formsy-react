@@ -1,11 +1,18 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: 'npm'
     directory: '/'
     schedule:
-      interval: monthly
-    open-pull-requests-limit: 10
+      interval: 'monthly'
     target-branch: master
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ['*']
+        update-types: ['minor', 'patch']
+      security:
+        applies-to: security-updates
+        patterns: ['*']
     ignore:
       - dependency-name: np
         versions:
