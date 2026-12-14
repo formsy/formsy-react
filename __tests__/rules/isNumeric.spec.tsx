@@ -1,5 +1,6 @@
 import React from 'react';
 
+import { validationRules } from '../../src';
 import ValidationForm, { getValidState } from '../../__test_utils__/getValidState';
 
 describe('isNumeric', () => {
@@ -45,5 +46,9 @@ describe('isNumeric', () => {
 
   it('should pass with a zero', async () => {
     expect(await getValidState(<ValidationForm validations="isNumeric" value={0} />)).toEqual(true);
+  });
+
+  it.each([NaN, Infinity, -Infinity])('should fail with %p, which is not a finite number', (value) => {
+    expect(validationRules.isNumeric({}, value)).toEqual(false);
   });
 });

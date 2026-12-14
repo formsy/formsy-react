@@ -27,7 +27,12 @@ export function isDefaultRequiredValue(value: unknown) {
 }
 
 export function matchRegexp<V>(_values: Values, value: V, regexp: RegExp) {
-  return !isExisty(value) || isEmpty(value) || regexp.test(`${value}`);
+  if (!isExisty(value) || isEmpty(value)) {
+    return true;
+  }
+  // A global or sticky regexp remembers where the last match ended, so start every test from the beginning.
+  regexp.lastIndex = 0;
+  return regexp.test(`${value}`);
 }
 
 interface Validations<V> {
@@ -39,7 +44,7 @@ const REGEX_PATTERNS = {
   ALPHANUMERIC: /^[0-9A-Z]+$/i,
   EMAIL:
     /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/i, // from http://emailregex.com/
-  FLOAT: /^(?:[-+]?(?:\d+))?(?:\.\d*)?(?:[eE][+-]?(?:\d+))?$/,
+  FLOAT: /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
   INT: /^(?:[-+]?(?:0|[1-9]\d*))$/,
   NUMERIC: /^[-+]?(?:\d*[.])?\d+$/,
   SPECIAL_WORDS: /^[\sA-ZÀ-ÖØ-öø-ÿ]+$/i,
@@ -60,7 +65,8 @@ export const validationRules: Validations<any> = {
   isFloat: <V>(values, value: V) => matchRegexp(values, value, REGEX_PATTERNS.FLOAT),
   isInt: <V>(values, value: V) => matchRegexp(values, value, REGEX_PATTERNS.INT),
   isLength: (_values, value: string, length: number) => !isExisty(value) || isEmpty(value) || value.length === length,
-  isNumeric: <V>(values, value: V) => isNumber(value) || matchRegexp(values, value, REGEX_PATTERNS.NUMERIC),
+  isNumeric: <V>(values, value: V) =>
+    isNumber(value) ? Number.isFinite(value) : matchRegexp(values, value, REGEX_PATTERNS.NUMERIC),
   isSpecialWords: <V>(values, value: V) => matchRegexp(values, value, REGEX_PATTERNS.SPECIAL_WORDS),
   isTrue: (_values, value: boolean | string) => value === true,
   isUndefined: <V>(_values, value: V) => isValueUndefined(value),
