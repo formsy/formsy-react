@@ -145,13 +145,15 @@ function isDefaultRequiredValue(value) {
     return isString(value) ? isValueStringEmpty(value) : isValueNullOrUndefined(value);
 }
 function matchRegexp(_values, value, regexp) {
-    return !isExisty(value) || isEmpty(value) || regexp.test(`${value}`);
+    if (!isExisty(value) || isEmpty(value)) return true;
+    regexp.lastIndex = 0;
+    return regexp.test(`${value}`);
 }
 const REGEX_PATTERNS = {
     ALPHA: /^[A-Z]+$/i,
     ALPHANUMERIC: /^[0-9A-Z]+$/i,
     EMAIL: /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/i,
-    FLOAT: /^(?:[-+]?(?:\d+))?(?:\.\d*)?(?:[eE][+-]?(?:\d+))?$/,
+    FLOAT: /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/,
     INT: /^(?:[-+]?(?:0|[1-9]\d*))$/,
     NUMERIC: /^[-+]?(?:\d*[.])?\d+$/,
     SPECIAL_WORDS: /^[\sA-ZÀ-ÖØ-öø-ÿ]+$/i,
@@ -171,7 +173,7 @@ const validationRules_validationRules = {
     isFloat: (values, value)=>matchRegexp(values, value, REGEX_PATTERNS.FLOAT),
     isInt: (values, value)=>matchRegexp(values, value, REGEX_PATTERNS.INT),
     isLength: (_values, value, length)=>!isExisty(value) || isEmpty(value) || value.length === length,
-    isNumeric: (values, value)=>isNumber(value) || matchRegexp(values, value, REGEX_PATTERNS.NUMERIC),
+    isNumeric: (values, value)=>isNumber(value) ? Number.isFinite(value) : matchRegexp(values, value, REGEX_PATTERNS.NUMERIC),
     isSpecialWords: (values, value)=>matchRegexp(values, value, REGEX_PATTERNS.SPECIAL_WORDS),
     isTrue: (_values, value)=>true === value,
     isUndefined: (_values, value)=>isValueUndefined(value),
