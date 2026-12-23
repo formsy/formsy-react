@@ -303,6 +303,64 @@ describe('Element', () => {
     expect(input2.dataset.isValid).toEqual('false');
   });
 
+  it('should use the latest closure of an inline validation function without revalidating on every render', () => {
+    const isBigSpy = jest.fn();
+
+    const TestForm = () => {
+      const [min, setMin] = useState(5);
+      const isBig = (_values, value) => {
+        isBigSpy(min);
+        return Number(value) > min;
+      };
+
+      return (
+        <Formsy>
+          <TestInput name="foo" value="1" testId="test-input" validations={{ isBig }} />
+          <button type="button" data-testid="btn" onClick={() => setMin(10)} />
+        </Formsy>
+      );
+    };
+
+    const screen = render(<TestForm />);
+    const input = screen.getByTestId('test-input');
+
+    fireEvent.change(input, { target: { value: '7' } });
+    expect(input.dataset.isValid).toEqual('true');
+
+    isBigSpy.mockClear();
+    fireEvent.click(screen.getByTestId('btn'));
+    expect(isBigSpy).not.toHaveBeenCalled();
+
+    fireEvent.change(input, { target: { value: '8' } });
+    expect(isBigSpy).toHaveBeenLastCalledWith(10);
+    expect(input.dataset.isValid).toEqual('false');
+  });
+
+  it('should use the latest closure of an inline required function', () => {
+    const TestForm = () => {
+      const [emptyValue, setEmptyValue] = useState('a');
+
+      return (
+        <Formsy>
+          <TestInput
+            name="foo"
+            value="foo"
+            testId="test-input"
+            required={{ isEmpty: (_values, value) => value === emptyValue }}
+          />
+          <button type="button" data-testid="btn" onClick={() => setEmptyValue('b')} />
+        </Formsy>
+      );
+    };
+
+    const screen = render(<TestForm />);
+    const input = screen.getByTestId('test-input');
+
+    fireEvent.click(screen.getByTestId('btn'));
+    fireEvent.change(input, { target: { value: 'b' } });
+    expect(input.dataset.isValid).toEqual('false');
+  });
+
   it('should not override error messages with error messages passed by form if passed error messages is an empty object', () => {
     function TestForm() {
       return (
