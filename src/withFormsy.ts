@@ -164,9 +164,13 @@ export function withFormsy<T, V>(
         this.setValue(value);
       }
 
+      // Inline validators can close over new props or state while their source stays the same, so keep the latest ones
+      if (validations !== prevProps.validations || required !== prevProps.required) {
+        this.setValidations(validations, required);
+      }
+
       // If validations or required is changed, run a new validation
       if (!utils.isSame(validations, prevProps.validations) || !utils.isSame(required, prevProps.required)) {
-        this.setValidations(validations, required);
         validate(this);
       }
     }
