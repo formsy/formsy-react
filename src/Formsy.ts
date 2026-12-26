@@ -287,7 +287,14 @@ export class Formsy extends React.Component<PropsWithChildren<FormsyProps>, Form
 
   // itself from the form
   public detachFromForm = <V>(component: InputComponent<V>) => {
-    this.inputs = this.inputs.filter((input) => input !== component);
+    const index = this.inputs.indexOf(component);
+    if (index === -1) return;
+
+    this.inputs.splice(index, 1);
+
+    if (this.state.canChange && !this.unmounted) {
+      this.props.onChange?.(this.getModel(), this.isChanged());
+    }
 
     this.debouncedValidateForm();
   };

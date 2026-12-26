@@ -182,9 +182,9 @@ Triggers when form is submitted with an invalid state. The arguments are the sam
 <Formsy onChange={this.saveCurrentValuesToLocalStorage}></Formsy>
 ```
 
-"onChange" triggers when setValue is called on your form elements. It is also triggered when dynamic form elements have
-been added to the form. The "currentValues" is an object where the key is the name of the input and the value is the
-current value. The second argument states if the forms initial values actually has changed.
+"onChange" triggers when setValue is called on your form elements. It also triggers when inputs are added to or
+removed from a mounted form. The "currentValues" object maps the names of the remaining inputs to their current
+values. The second argument indicates whether those values differ from their initial values.
 
 #### <a id="reset">reset(values)</a>
 
