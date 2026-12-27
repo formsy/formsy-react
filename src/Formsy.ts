@@ -468,14 +468,35 @@ export class Formsy extends React.Component<PropsWithChildren<FormsyProps>, Form
 
   // Reset each key in the model to the original / initial / specified value
   private resetModel: IResetModel = (data) => {
+    let remaining = this.inputs.length;
+    if (remaining === 0) {
+      this.validateForm();
+      return;
+    }
+
+    // Wait for all values before notifying consumers and validating the form.
+    const onResetComplete = () => {
+      remaining -= 1;
+      if (remaining !== 0 || this.unmounted) {
+        return;
+      }
+
+      if (this.state.canChange) {
+        this.props.onChange?.(this.getModel(), this.isChanged());
+      }
+      this.validateForm();
+    };
+
     this.inputs.forEach((component) => {
       const { name } = component.props;
-      if (data && has(data, name)) {
-        component.setValue(get(data, name));
-      } else {
-        component.resetValue();
-      }
+      const hasValue = data && has(data, name);
+      component.setState(
+        {
+          value: hasValue ? get(data, name) : component.state.pristineValue,
+          isPristine: !hasValue,
+        },
+        onResetComplete
+      );
     });
-    this.validateForm();
   };
 }

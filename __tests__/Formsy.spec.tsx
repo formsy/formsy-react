@@ -893,6 +893,69 @@ describe('value === false', () => {
 });
 
 describe('.reset()', () => {
+  it('should not trigger onChange when resetting a form with no inputs', () => {
+    const onChange = jest.fn();
+    const formRef = React.createRef<Formsy>();
+    render(<Formsy onChange={onChange} ref={formRef} />);
+
+    act(() => formRef.current.reset());
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('should trigger onChange once with the complete reset model', () => {
+    const onChange = jest.fn();
+    const formRef = React.createRef<Formsy>();
+    const screen = render(
+      <Formsy onChange={onChange} ref={formRef}>
+        <TestInput name="one" value="a" testId="first" />
+        <TestInput name="two" value="b" testId="second" />
+        <TestInput name="three" value="c" testId="third" />
+      </Formsy>
+    );
+
+    act(() => formRef.current.reset({ one: 'x', two: 'y', three: 'z' }));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ one: 'x', two: 'y', three: 'z' }, true);
+    expect(screen.getByTestId('first')).toHaveValue('x');
+    expect(screen.getByTestId('second')).toHaveValue('y');
+    expect(screen.getByTestId('third')).toHaveValue('z');
+
+    onChange.mockClear();
+    act(() => formRef.current.reset());
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ one: 'a', two: 'b', three: 'c' }, false);
+    expect(screen.getByTestId('first')).toHaveAttribute('data-is-pristine', 'true');
+
+    onChange.mockClear();
+    fireEvent.change(screen.getByTestId('first'), { target: { value: 'changed' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ one: 'changed', two: 'b', three: 'c' }, true);
+  });
+
+  it('should validate once reset values are applied through the submit callback', () => {
+    const onChange = jest.fn();
+    const screen = render(
+      <Formsy
+        onChange={onChange}
+        onSubmit={(_model, resetModel) => resetModel({ one: 'same', two: 'same' })}
+        data-testid="form"
+      >
+        <TestInput name="one" value="a" testId="first" />
+        <TestInput name="two" value="b" validations="equalsField:one" testId="second" />
+        <TestInput name="three" value="c" testId="third" />
+      </Formsy>
+    );
+
+    fireEvent.submit(screen.getByTestId('form'));
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ one: 'same', two: 'same', three: 'c' }, true);
+    expect(screen.getByTestId('second')).toHaveAttribute('data-is-valid', 'true');
+  });
+
   it('should be able to reset the form to empty values', () => {
     function TestForm() {
       const formRef = useRef<Formsy>();
