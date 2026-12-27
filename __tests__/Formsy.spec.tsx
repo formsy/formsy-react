@@ -396,6 +396,25 @@ describe('onChange', () => {
     expect(hasChanged).toHaveBeenCalledTimes(1);
   });
 
+  it('reports the remaining model once when an input is removed', () => {
+    const onChange = jest.fn();
+    const form = (show: boolean) => (
+      <Formsy onChange={onChange}>
+        <TestInput name="kept" value="first" />
+        {show && <TestInput name="removed" value="second" />}
+      </Formsy>
+    );
+
+    const { rerender, unmount } = render(form(true));
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(form(false));
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith({ kept: 'first' }, false);
+
+    unmount();
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
   it('onChange should honor dot notation transformations', () => {
     const hasChanged = jest.fn();
 
