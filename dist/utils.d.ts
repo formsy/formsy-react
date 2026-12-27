@@ -1,4 +1,4 @@
-import { ValidationError, Validations, Values } from './interfaces';
+import { ValidationError, Validations, Values } from './interfaces.js';
 export declare function isArray(value: unknown): value is unknown[];
 export declare function isObject(value: unknown): value is object;
 export declare function isTypeUndefined(value: unknown): value is undefined;

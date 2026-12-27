@@ -389,6 +389,12 @@ export class Formsy extends React.Component<PropsWithChildren<FormsyProps>, Form
       return;
     }
 
+    // This validation covers the current set of inputs, so record their names
+    // here. Otherwise completing this validation re-renders the form and
+    // componentDidUpdate detects the same added/removed inputs again and
+    // revalidates a second time.
+    this.prevInputNames = this.inputs.map((component) => component.props.name);
+
     // We need a callback as we are validating all inputs again. This will
     // run when the last input has set its state
     const onValidationComplete = () => {

@@ -2,7 +2,7 @@ import isPlainObject from "lodash/isPlainObject.js";
 import react from "react";
 import set from "lodash/set.js";
 import has from "lodash/has.js";
-import get from "lodash/get.js";
+import lodash_get from "lodash/get.js";
 function isArray(value) {
     return Array.isArray(value);
 }
@@ -138,7 +138,7 @@ const validationRules_validationRules = {
     isUndefined: (_values, value)=>isValueUndefined(value),
     isUrl: (values, value)=>matchRegexp(values, value, REGEX_PATTERNS.URL),
     isWords: (values, value)=>matchRegexp(values, value, REGEX_PATTERNS.WORDS),
-    matchRegexp: matchRegexp,
+    matchRegexp,
     maxLength: (_values, value, length)=>!isExisty(value) || value.length <= length,
     minLength: (_values, value, length)=>!isExisty(value) || isEmpty(value) || value.length >= length
 };
@@ -160,9 +160,8 @@ const defaultValue = {
 const FormsyContext = react.createContext(defaultValue);
 const convertValidationsToObject = (validations)=>{
     if (isString(validations)) return validations.split(/,(?![^{[]*[}\]])/g).reduce((validationsAccumulator, validation)=>{
-        let args = validation.split(':');
-        const validateMethod = args.shift() || '';
-        args = args.map((arg)=>{
+        const [validateMethod, ...rawArgs] = validation.split(':');
+        const args = rawArgs.map((arg)=>{
             try {
                 return JSON.parse(arg);
             } catch (_e) {
@@ -486,7 +485,7 @@ class Formsy extends react.Component {
     updateInputsWithValue = (data, validate)=>{
         this.inputs.forEach((component)=>{
             const { name } = component.props;
-            if (data && has(data, name)) component.setValue(get(data, name), validate);
+            if (data && has(data, name)) component.setValue(lodash_get(data, name), validate);
         });
     };
     validate = (component)=>{
@@ -498,6 +497,7 @@ class Formsy extends react.Component {
     };
     validateForm = ()=>{
         if (this.unmounted) return;
+        this.prevInputNames = this.inputs.map((component)=>component.props.name);
         const onValidationComplete = ()=>{
             const allIsValid = this.inputs.every((component)=>component.state.isValid);
             this.setFormValidState(allIsValid);
@@ -532,12 +532,22 @@ class Formsy extends react.Component {
         onReset?.();
     };
     resetModel = (data)=>{
+        let remaining = this.inputs.length;
+        if (0 === remaining) return void this.validateForm();
+        const onResetComplete = ()=>{
+            remaining -= 1;
+            if (0 !== remaining || this.unmounted) return;
+            if (this.state.canChange) this.props.onChange?.(this.getModel(), this.isChanged());
+            this.validateForm();
+        };
         this.inputs.forEach((component)=>{
             const { name } = component.props;
-            if (data && has(data, name)) component.setValue(get(data, name));
-            else component.resetValue();
+            const hasValue = data && has(data, name);
+            component.setState({
+                value: hasValue ? lodash_get(data, name) : component.state.pristineValue,
+                isPristine: !hasValue
+            }, onResetComplete);
         });
-        this.validateForm();
     };
 }
 const src = Formsy;

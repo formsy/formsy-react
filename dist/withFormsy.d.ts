@@ -1,5 +1,5 @@
 import React from 'react';
-import { RequiredValidation, ValidationError, Validations } from './interfaces';
+import { RequiredValidation, ValidationError, Validations } from './interfaces.js';
 export interface WrapperProps<V> {
     innerRef?: (ref: React.Ref<any>) => void;
     name: string;

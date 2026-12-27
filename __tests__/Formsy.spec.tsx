@@ -1268,13 +1268,25 @@ describe('form valid state', () => {
     const screen = render(<TestForm />);
     const plusButton = screen.getByTestId('add-btn');
 
-    jest.runAllTimers();
+    // Firing the debounced validateForm calls setState on the inputs,
+    // so it must run inside act() to avoid React's act(...) warning.
+    act(() => {
+      jest.runAllTimers();
+    });
 
     expect(isValid).toBe(true);
 
     fireEvent.click(plusButton);
 
+    // The newly attached input schedules a debounced revalidation of the
+    // form, so flush it (inside act()) before asserting on the valid state.
+    act(() => {
+      jest.runAllTimers();
+    });
+
     expect(isValid).toBe(false);
+
+    jest.useRealTimers();
   });
 
   it('should revalidate form once when mounting multiple inputs', () => {
@@ -1320,7 +1332,11 @@ describe('form valid state', () => {
 
     jest.useFakeTimers();
     const screen = render(<TestForm />);
-    jest.runAllTimers();
+    // Firing the debounced validateForm calls setState on the inputs,
+    // so it must run inside act() to avoid React's act(...) warning.
+    act(() => {
+      jest.runAllTimers();
+    });
     const toggleBtn = screen.getByTestId('toggle-btn');
 
     validSpy.mockClear();
@@ -1328,9 +1344,62 @@ describe('form valid state', () => {
     act(() => {
       fireEvent.click(toggleBtn);
     });
-    jest.runAllTimers();
+    act(() => {
+      jest.runAllTimers();
+    });
 
     expect(validSpy).toHaveBeenCalledTimes(1);
+
+    jest.useRealTimers();
+  });
+
+  it('should revalidate form only once when an input is added dynamically below the form', () => {
+    const validSpy = jest.fn();
+
+    const Inputs = () => {
+      const [counter, setCounter] = useState(1);
+
+      return (
+        <>
+          <button type="button" onClick={() => setCounter(counter + 1)} data-testid="add-btn">
+            add input
+          </button>
+          {Array.from({ length: counter }, (_, index) => (
+            <TestInput key={index} name={`foo-${index}`} required={true} value="bla" />
+          ))}
+        </>
+      );
+    };
+
+    const TestForm = () => (
+      <Formsy onValid={validSpy}>
+        <Inputs />
+      </Formsy>
+    );
+
+    jest.useFakeTimers();
+    const screen = render(<TestForm />);
+
+    // Flush the debounced validation scheduled when the first input attached.
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    validSpy.mockClear();
+
+    fireEvent.click(screen.getByTestId('add-btn'));
+
+    // Adding the input only schedules a debounced validation (Formsy itself
+    // does not re-render). Recording the input names in validateForm keeps
+    // componentDidUpdate from detecting the same added input again and
+    // revalidating a second time once that validation completes.
+    act(() => {
+      jest.runAllTimers();
+    });
+
+    expect(validSpy).toHaveBeenCalledTimes(1);
+
+    jest.useRealTimers();
   });
 });
 
@@ -1402,7 +1471,9 @@ describe('Debounced validateForm on unmount', () => {
 
     // Advance past the 66ms debounce delay to trigger any pending callback.
     // The unmounted flag should prevent validateForm from calling setState.
-    jest.advanceTimersByTime(100);
+    act(() => {
+      jest.advanceTimersByTime(100);
+    });
 
     expect(setStateSpy).not.toHaveBeenCalled();
 

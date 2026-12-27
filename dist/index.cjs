@@ -1,18 +1,17 @@
 "use strict";
-var __webpack_require__ = {};
-(()=>{
-    __webpack_require__.n = (module)=>{
+var __rspack_context = {};
+(function() {
+    var compatGetDefaultExport = (module)=>{
         var getter = module && module.__esModule ? ()=>module['default'] : ()=>module;
-        __webpack_require__.d(getter, {
+        definePropertyGetters(getter, {
             a: getter
         });
         return getter;
     };
-})();
-(()=>{
-    __webpack_require__.d = (exports1, getters, values)=>{
+    __rspack_context.n = compatGetDefaultExport;
+    var definePropertyGetters = (exports1, getters, values)=>{
         var define = (defs, kind)=>{
-            for(var key in defs)if (__webpack_require__.o(defs, key) && !__webpack_require__.o(exports1, key)) Object.defineProperty(exports1, key, {
+            for(var key in defs)if (hasOwnProperty(defs, key) && !hasOwnProperty(exports1, key)) Object.defineProperty(exports1, key, {
                 enumerable: true,
                 [kind]: defs[key]
             });
@@ -20,30 +19,30 @@ var __webpack_require__ = {};
         define(getters, "get");
         define(values, "value");
     };
-})();
-(()=>{
-    __webpack_require__.o = (obj, prop)=>Object.prototype.hasOwnProperty.call(obj, prop);
-})();
-(()=>{
-    __webpack_require__.r = (exports1)=>{
-        if ("u" > typeof Symbol && Symbol.toStringTag) Object.defineProperty(exports1, Symbol.toStringTag, {
-            value: 'Module'
-        });
-        Object.defineProperty(exports1, '__esModule', {
-            value: true
+    __rspack_context.d = definePropertyGetters;
+    var hasOwnProperty = (obj, prop)=>Object.prototype.hasOwnProperty.call(obj, prop);
+    var makeNamespaceObject = (exports1)=>{
+        Object.defineProperties(exports1, {
+            [Symbol.toStringTag]: {
+                value: 'Module'
+            },
+            __esModule: {
+                value: true
+            }
         });
     };
+    __rspack_context.N = makeNamespaceObject;
 })();
-var __webpack_exports__ = {};
-__webpack_require__.r(__webpack_exports__);
-__webpack_require__.d(__webpack_exports__, {
+var __rspack_exports = {};
+__rspack_context.N(__rspack_exports);
+__rspack_context.d(__rspack_exports, {
     addValidationRule: ()=>addValidationRule,
     default: ()=>src,
     validationRules: ()=>validationRules_validationRules,
     withFormsy: ()=>withFormsy
 });
 const isPlainObject_js_namespaceObject = require("lodash/isPlainObject.js");
-var isPlainObject_js_default = /*#__PURE__*/ __webpack_require__.n(isPlainObject_js_namespaceObject);
+var isPlainObject_js_default = /*#__PURE__*/ __rspack_context.n(isPlainObject_js_namespaceObject);
 function isArray(value) {
     return Array.isArray(value);
 }
@@ -187,7 +186,7 @@ const addValidationRule = (name, func)=>{
     validationRules_validationRules[name] = func;
 };
 const external_react_namespaceObject = require("react");
-var external_react_default = /*#__PURE__*/ __webpack_require__.n(external_react_namespaceObject);
+var external_react_default = /*#__PURE__*/ __rspack_context.n(external_react_namespaceObject);
 const noFormsyErrorMessage = 'Could not find Formsy Context Provider. Did you use withFormsy outside <Formsy />?';
 const throwNoFormsyProvider = ()=>{
     throw new Error(noFormsyErrorMessage);
@@ -203,9 +202,8 @@ const defaultValue = {
 const FormsyContext = external_react_default().createContext(defaultValue);
 const convertValidationsToObject = (validations)=>{
     if (isString(validations)) return validations.split(/,(?![^{[]*[}\]])/g).reduce((validationsAccumulator, validation)=>{
-        let args = validation.split(':');
-        const validateMethod = args.shift() || '';
-        args = args.map((arg)=>{
+        const [validateMethod, ...rawArgs] = validation.split(':');
+        const args = rawArgs.map((arg)=>{
             try {
                 return JSON.parse(arg);
             } catch (_e) {
@@ -346,11 +344,11 @@ function withFormsy(WrappedComponent) {
             }));
 }
 const set_js_namespaceObject = require("lodash/set.js");
-var set_js_default = /*#__PURE__*/ __webpack_require__.n(set_js_namespaceObject);
+var set_js_default = /*#__PURE__*/ __rspack_context.n(set_js_namespaceObject);
 const has_js_namespaceObject = require("lodash/has.js");
-var has_js_default = /*#__PURE__*/ __webpack_require__.n(has_js_namespaceObject);
+var has_js_default = /*#__PURE__*/ __rspack_context.n(has_js_namespaceObject);
 const get_js_namespaceObject = require("lodash/get.js");
-var get_js_default = /*#__PURE__*/ __webpack_require__.n(get_js_namespaceObject);
+var get_js_default = /*#__PURE__*/ __rspack_context.n(get_js_namespaceObject);
 const ONE_RENDER_FRAME = 66;
 class Formsy extends external_react_default().Component {
     static displayName = 'Formsy';
@@ -547,6 +545,7 @@ class Formsy extends external_react_default().Component {
     };
     validateForm = ()=>{
         if (this.unmounted) return;
+        this.prevInputNames = this.inputs.map((component)=>component.props.name);
         const onValidationComplete = ()=>{
             const allIsValid = this.inputs.every((component)=>component.state.isValid);
             this.setFormValidState(allIsValid);
@@ -581,25 +580,35 @@ class Formsy extends external_react_default().Component {
         onReset?.();
     };
     resetModel = (data)=>{
+        let remaining = this.inputs.length;
+        if (0 === remaining) return void this.validateForm();
+        const onResetComplete = ()=>{
+            remaining -= 1;
+            if (0 !== remaining || this.unmounted) return;
+            if (this.state.canChange) this.props.onChange?.(this.getModel(), this.isChanged());
+            this.validateForm();
+        };
         this.inputs.forEach((component)=>{
             const { name } = component.props;
-            if (data && has_js_default()(data, name)) component.setValue(get_js_default()(data, name));
-            else component.resetValue();
+            const hasValue = data && has_js_default()(data, name);
+            component.setState({
+                value: hasValue ? get_js_default()(data, name) : component.state.pristineValue,
+                isPristine: !hasValue
+            }, onResetComplete);
         });
-        this.validateForm();
     };
 }
 const src = Formsy;
-exports.addValidationRule = __webpack_exports__.addValidationRule;
-exports["default"] = __webpack_exports__["default"];
-exports.validationRules = __webpack_exports__.validationRules;
-exports.withFormsy = __webpack_exports__.withFormsy;
-for(var __rspack_i in __webpack_exports__)if (-1 === [
+exports.addValidationRule = __rspack_exports.addValidationRule;
+exports["default"] = __rspack_exports["default"];
+exports.validationRules = __rspack_exports.validationRules;
+exports.withFormsy = __rspack_exports.withFormsy;
+for(var __rspack_i in __rspack_exports)if (-1 === [
     "addValidationRule",
     "default",
     "validationRules",
     "withFormsy"
-].indexOf(__rspack_i)) exports[__rspack_i] = __webpack_exports__[__rspack_i];
+].indexOf(__rspack_i)) exports[__rspack_i] = __rspack_exports[__rspack_i];
 Object.defineProperty(exports, '__esModule', {
     value: true
 });

@@ -1,5 +1,5 @@
 import React, { ComponentClass } from 'react';
-import { WrapperProps, WrapperState } from './withFormsy';
+import { WrapperProps, WrapperState } from './withFormsy.js';
 export interface Values {
     [key: string]: any;
 }
