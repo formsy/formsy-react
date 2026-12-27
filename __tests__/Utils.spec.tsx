@@ -10,6 +10,7 @@ const TYPES = {
   isFunction: [() => 2 + 2, () => 2 + 3, utils.noop],
   isNumber: [0, 100, 0.4],
   isObject: [{}, { foo: 'bar' }, { foo: 'lounge' }],
+  isRegex: [/foo/, /bar/],
   isString: ['', 'Hello', 'Goodbye'],
   isTypeUndefined: [undefined],
 };
@@ -21,6 +22,7 @@ const VALUES = [
   ...TYPES.isFunction,
   ...TYPES.isNumber,
   ...TYPES.isObject,
+  ...TYPES.isRegex,
   ...TYPES.isString,
   ...TYPES.isTypeUndefined,
 ];
@@ -48,6 +50,10 @@ describe('Utils', () => {
         expect(utils.isSame(a, b)).toBe(isSame);
       });
     });
+  });
+
+  it('noop does nothing and returns undefined', () => {
+    expect(utils.noop()).toBeUndefined();
   });
 
   it('runRules', () => {

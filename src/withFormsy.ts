@@ -16,10 +16,9 @@ import { isDefaultRequiredValue } from './validationRules';
 const convertValidationsToObject = <V>(validations: false | Validations<V>): Validations<V> => {
   if (isString(validations)) {
     return validations.split(/,(?![^{[]*[}\]])/g).reduce((validationsAccumulator, validation) => {
-      let args: string[] = validation.split(':');
-      const validateMethod: string = args.shift() || '';
+      const [validateMethod, ...rawArgs] = validation.split(':');
 
-      args = args.map((arg) => {
+      const args = rawArgs.map((arg) => {
         try {
           return JSON.parse(arg);
           // oxlint-disable-next-line no-unused-vars

@@ -56,6 +56,60 @@ describe('Element', () => {
     expect(inputElement.dataset.isvalid).toEqual('true'); // validation not changed;
   });
 
+  it('withFormsy: should expose isValidValue() to check a candidate value', () => {
+    const candidateResults: boolean[] = [];
+
+    const Input = withFormsy(
+      class IsValidValueInput extends React.Component<FormsyInputProps> {
+        checkCandidateValues = () => {
+          candidateResults.push(this.props.isValidValue('foo@bar.com'));
+          candidateResults.push(this.props.isValidValue('foo@bar'));
+        };
+
+        render() {
+          return (
+            <button type="button" data-testid="check-btn" onClick={this.checkCandidateValues}>
+              check candidate values
+            </button>
+          );
+        }
+      }
+    );
+
+    const screen = render(
+      <Formsy>
+        <Input name="foo" value="foo@bar" validations="isEmail" />
+      </Formsy>
+    );
+
+    fireEvent.click(screen.getByTestId('check-btn'));
+
+    expect(candidateResults).toEqual([true, false]);
+  });
+
+  it('withFormsy: should wrap an anonymous component', () => {
+    const Input = withFormsy((props: FormsyInputProps) => (
+      <input
+        type="text"
+        value={props.value || ''}
+        onChange={(event) => props.setValue(event.target.value)}
+        data-testid="test-input"
+      />
+    ));
+
+    const screen = render(
+      <Formsy>
+        <Input name="foo" value="foo" />
+      </Formsy>
+    );
+
+    const input = screen.getByTestId('test-input') as HTMLInputElement;
+    expect(input.value).toEqual('foo');
+
+    fireEvent.change(input, { target: { value: 'foobar' } });
+    expect(input.value).toEqual('foobar');
+  });
+
   it('should set back to pristine value when running reset', () => {
     let reset = null;
     const Input = InputFactory({

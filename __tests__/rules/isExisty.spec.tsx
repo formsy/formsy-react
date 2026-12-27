@@ -1,6 +1,7 @@
 import React from 'react';
 
 import ValidationForm, { getValidState } from '../../__test_utils__/getValidState';
+import { isExisty } from '../../src/validationRules';
 
 describe('isExisty', () => {
   it('should pass with a default value', async () => {
@@ -29,5 +30,13 @@ describe('isExisty', () => {
 
   it('should pass with a zero', async () => {
     expect(await getValidState(<ValidationForm validations="isExisty" value={0} />)).toEqual(true);
+  });
+
+  it('isExisty helper should only fail for null or undefined', () => {
+    expect(isExisty(null)).toEqual(false);
+    expect(isExisty(undefined)).toEqual(false);
+    expect(isExisty('')).toEqual(true);
+    expect(isExisty(0)).toEqual(true);
+    expect(isExisty(false)).toEqual(true);
   });
 });

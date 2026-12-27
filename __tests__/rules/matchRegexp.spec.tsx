@@ -1,4 +1,5 @@
 import { validationRules } from '../../src';
+import { matchRegexp } from '../../src/validationRules';
 
 describe('matchRegexp', () => {
   it('should pass with an empty string and a missing value', () => {
@@ -8,6 +9,12 @@ describe('matchRegexp', () => {
 
   it('should fail when the value does not match', () => {
     expect(validationRules.matchRegexp({}, 'b', /^a$/)).toEqual(false);
+  });
+
+  it('matchRegexp helper should pass when the value matches', () => {
+    expect(matchRegexp({}, 'abc', /^a/)).toEqual(true);
+    expect(matchRegexp({}, 123, /^\d+$/)).toEqual(true);
+    expect(matchRegexp({}, null, /^a$/)).toEqual(true);
   });
 
   it('should give the same answer for repeated calls with a global regexp', () => {
