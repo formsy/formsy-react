@@ -216,10 +216,8 @@ function withFormsy(WrappedComponent) {
         componentDidUpdate(prevProps) {
             const { value, validations, required, validate } = this.props;
             if (!isSame(value, prevProps.value)) this.setValue(value);
-            if (!isSame(validations, prevProps.validations) || !isSame(required, prevProps.required)) {
-                this.setValidations(validations, required);
-                validate(this);
-            }
+            if (validations !== prevProps.validations || required !== prevProps.required) this.setValidations(validations, required);
+            if (!isSame(validations, prevProps.validations) || !isSame(required, prevProps.required)) validate(this);
         }
         componentWillUnmount() {
             const { detachFromForm } = this.props;
@@ -453,7 +451,10 @@ class Formsy extends react.Component {
         this.debouncedValidateForm();
     };
     detachFromForm = (component)=>{
-        this.inputs = this.inputs.filter((input)=>input !== component);
+        const index = this.inputs.indexOf(component);
+        if (-1 === index) return;
+        this.inputs.splice(index, 1);
+        if (this.state.canChange && !this.unmounted) this.props.onChange?.(this.getModel(), this.isChanged());
         this.debouncedValidateForm();
     };
     isChanged = ()=>!isSame(this.getPristineValues(), this.getCurrentValues());
