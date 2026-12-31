@@ -90,7 +90,8 @@ export function isSame(a: unknown, b: unknown) {
     return a.toString() === b.toString();
   }
 
-  return a === b;
+  // NaN is not equal to itself, but a NaN value has not changed
+  return a === b || (Number.isNaN(a) && Number.isNaN(b));
 }
 
 interface RulesResult {
