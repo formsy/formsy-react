@@ -58,7 +58,7 @@ function isSame(a, b) {
         return Object.keys(a).every((key)=>isSame(a[key], b[key]));
     }
     if (isRegex(a) && isRegex(b)) return a.toString() === b.toString();
-    return a === b;
+    return a === b || Number.isNaN(a) && Number.isNaN(b);
 }
 function runRules(value, currentValues, validations, validationRules) {
     const results = {
