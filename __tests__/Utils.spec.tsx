@@ -52,6 +52,13 @@ describe('Utils', () => {
     });
   });
 
+  it('isSame: NaN == NaN', () => {
+    expect(utils.isSame(NaN, NaN)).toBe(true);
+    expect(utils.isSame([NaN], [NaN])).toBe(true);
+    expect(utils.isSame({ foo: NaN }, { foo: NaN })).toBe(true);
+    expect(utils.isSame(NaN, 0)).toBe(false);
+  });
+
   it('noop does nothing and returns undefined', () => {
     expect(utils.noop()).toBeUndefined();
   });

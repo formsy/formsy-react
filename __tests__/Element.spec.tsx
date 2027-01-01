@@ -205,6 +205,21 @@ describe('Element', () => {
     expect(input.dataset.isPristine).toEqual('false');
   });
 
+  it('should not update an input again and again when its value prop is NaN', () => {
+    const screen = render(
+      <Formsy>
+        <TestInput name="foo" value={NaN} testId="test-input" />
+      </Formsy>
+    );
+    screen.rerender(
+      <Formsy>
+        <TestInput name="foo" value={NaN} testId="test-input" />
+      </Formsy>
+    );
+
+    expect(screen.getByTestId('test-input').dataset.value).toEqual('null');
+  });
+
   it('should allow an undefined value to be updated to a value', () => {
     const newValue = 'foo';
 
