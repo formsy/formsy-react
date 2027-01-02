@@ -1142,6 +1142,45 @@ describe('form valid state', () => {
     mockConsoleError.mockRestore();
   });
 
+  it('should still update the existing inputs when updateInputsWithError is called with a missing input', () => {
+    const errorSpy = jest.fn();
+    let isValid = true;
+
+    class TestForm extends React.Component {
+      onValidSubmit = (_model, _reset, updateInputsWithError) => {
+        try {
+          updateInputsWithError({ bar: 'bar error', foo: 'foo error' }, true);
+        } catch (e) {
+          errorSpy(e.message);
+        }
+      };
+
+      render() {
+        return (
+          <Formsy
+            onValidSubmit={this.onValidSubmit}
+            onValid={() => (isValid = true)}
+            onInvalid={() => (isValid = false)}
+            data-testid="form"
+          >
+            <TestInput name="foo" testId="test-input" />
+          </Formsy>
+        );
+      }
+    }
+
+    const screen = render(<TestForm />);
+    fireEvent.submit(screen.getByTestId('form'));
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('You are trying to update an input that does not exist')
+    );
+    const input = screen.getByTestId('test-input');
+    expect(input.dataset.isValid).toEqual('false');
+    expect(input.dataset.errorMessage).toEqual('foo error');
+    expect(isValid).toEqual(false);
+  });
+
   it('should be false when validationErrors is not empty', () => {
     let isValid = true;
 

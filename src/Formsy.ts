@@ -333,15 +333,14 @@ export class Formsy extends React.Component<PropsWithChildren<FormsyProps>, Form
   public updateInputsWithError: IUpdateInputsWithError = (errors, invalidate) => {
     const { preventExternalInvalidation = false } = this.props;
     const { isValid } = this.state;
+    let hasMissingInput = false;
 
     Object.entries(errors).forEach(([name, error]) => {
       const component = this.inputs.find((input) => input.props.name === name);
       if (!component) {
-        throw new Error(
-          `You are trying to update an input that does not exist. Verify errors object with input names. ${JSON.stringify(
-            errors
-          )}`
-        );
+        // Update the inputs that exist first, and report the missing ones afterwards
+        hasMissingInput = true;
+        return;
       }
       component.setState({
         isValid: preventExternalInvalidation,
@@ -351,6 +350,14 @@ export class Formsy extends React.Component<PropsWithChildren<FormsyProps>, Form
 
     if (invalidate && isValid) {
       this.setFormValidState(false);
+    }
+
+    if (hasMissingInput) {
+      throw new Error(
+        `You are trying to update an input that does not exist. Verify errors object with input names. ${JSON.stringify(
+          errors
+        )}`
+      );
     }
   };
 
